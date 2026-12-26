@@ -9,6 +9,9 @@ from flask import (
     flash,
     send_from_directory
 )
+
+from dotenv import load_dotenv
+load_dotenv()
 import os
 from datetime import date
 from functools import wraps
@@ -312,6 +315,7 @@ def auth_register():
 
     finally:
         fechar_banco(conexao, cursor)
+
 
 # =========================================================
 # LOGIN E LOGOUT
