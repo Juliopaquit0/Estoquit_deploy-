@@ -243,7 +243,15 @@ def auth_me():
 
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
-    """Cadastra uma nova conta de mercado com senha criptografada (hash)."""
+    """Cadastra uma nova conta de mercado com senha criptografada (protegido por chave de administrador)."""
+    chave_admin = os.getenv("ADMIN_REGISTER_KEY")
+    chave_enviada = request.headers.get("X-Admin-Key")
+
+    if not chave_admin or chave_enviada != chave_admin:
+        return jsonify({
+            "erro": "Acesso não autorizado para cadastro."
+        }), 403
+
     dados = request.get_json(silent=True) or {}
 
     nome = (dados.get("nome") or "").strip()
@@ -304,7 +312,6 @@ def auth_register():
 
     finally:
         fechar_banco(conexao, cursor)
-
 
 # =========================================================
 # LOGIN E LOGOUT
