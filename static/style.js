@@ -848,4 +848,8 @@ document.addEventListener("DOMContentLoaded", () => {
       alternarMenuUsuario(false);
     }
   });
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> 1bc5a85fa357404d581395bafe9213f2c38c2f26
