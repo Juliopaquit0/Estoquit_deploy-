@@ -1,6 +1,6 @@
 /* ============================================================================
- * ESTOQUIT - Folha de estilos principal (Front-end: Gabriel)
- * ============================================================================ */
+- ESTOQUIT - Folha de estilos principal (Front-end: Gabriel)
+- ============================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
@@ -184,4 +184,234 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
   .app-shell { width: calc(100% - 22px); }
   .form-grid { grid-template-columns: 1fr; } .field.full { grid-column: auto; }
   .threshold-row { grid-template-columns: 1fr 74px 74px; }
+}
+
+/* =========================================================
+   MENU DO USUÁRIO / DROPDOWN DE LOGOUT
+   ========================================================= */
+
+.user-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.user-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.user-menu-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.user-menu-btn[aria-expanded="true"] {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+}
+
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-name-label {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-chevron {
+  width: 15px;
+  height: 15px;
+  color: #6b7280;
+  transition: transform 0.2s ease;
+}
+
+.user-menu-btn[aria-expanded="true"] .user-chevron {
+  transform: rotate(180deg);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 225px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+  padding: 6px;
+  z-index: 1000;
+  animation: dropdownFade 0.15s ease-out;
+}
+
+.user-dropdown[hidden] {
+  display: none;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-dropdown-header {
+  padding: 10px 12px;
+}
+
+.user-greeting {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+.user-full-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 2px 0 6px;
+  word-break: break-word;
+}
+
+.user-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #15803d;
+  font-weight: 500;
+}
+
+.user-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.user-dropdown-divider {
+  height: 1px;
+  background: #f3f4f6;
+  margin: 4px 0;
+}
+
+.user-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.user-dropdown-item svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.item-logout {
+  color: #b91c1c;
+}
+
+.item-logout:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+@media (max-width: 480px) {
+  .user-name-label {
+    display: none;
+  }
+  .user-menu-btn {
+    padding: 4px 8px 4px 4px;
+  }
+}
+
+/* =========================================================
+   CORREÇÃO DO CHECKBOX E LINHA DO LEITOR DE CÓDIGO DE BARRAS
+   ========================================================= */
+
+/* Impede que o checkbox herde width: 100% e min-height: 42px de .field input */
+.field input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  accent-color: #16a34a;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+/* Alinha checkbox + texto "Produto em promoção" lado a lado */
+.field label:has(> input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  width: fit-content;
+}
+
+/* Container da câmera do leitor de código de barras */
+.barcode-camera-wrapper {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.barcode-camera-wrapper video {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Linha vermelha sutil de referência no centro da câmera */
+.barcode-scan-line {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: rgba(239, 68, 68, 0.85);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
+  transform: translateY(-50%);
+  pointer-events: none;
+  border-radius: 999px;
 }
