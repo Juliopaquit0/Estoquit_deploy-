@@ -2,8 +2,4 @@ Flask>=3.0.0
 gunicorn>=21.2.0
 psycopg2-binary>=2.9.9
 Werkzeug>=3.0.0
-<<<<<<< HEAD
 python-dotenv
-=======
-python-dotenv
->>>>>>> 1bc5a85fa357404d581395bafe9213f2c38c2f26
