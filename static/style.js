@@ -613,8 +613,14 @@ async function startScanner() {
   if (!$('#' + scannerId)) {
     const wrapper = document.createElement('div');
     wrapper.id = scannerId;
-    wrapper.className = 'scanner-box';
-    wrapper.innerHTML = '<video playsinline autoplay muted style="width:100%;max-height:220px;border-radius:10px;background:#111"></video><p class="field-hint">Aponte a câmera para o código de barras. <button type="button" id="stopScan" class="text-button">Cancelar leitura</button></p>';
+    wrapper.className = 'scanner-box field full';
+    wrapper.innerHTML = `
+      <div class="barcode-camera-wrapper">
+        <video playsinline autoplay muted style="max-height:220px;"></video>
+        <div class="barcode-scan-line" aria-hidden="true"></div>
+      </div>
+      <p class="field-hint">Aponte a câmera alinhando o código de barras na linha vermelha. <button type="button" id="stopScan" class="text-button">Cancelar leitura</button></p>
+    `;
     $('#productForm .form-grid').append(wrapper);
     $('#stopScan').addEventListener('click', stopScanner);
   }
@@ -809,3 +815,37 @@ $$('.store-name-display, [data-store-name], #editStoreNameBtn').forEach(el => {
 applyStoreName();
 saveData();
 renderAll();
+
+// =========================================================
+// DROPDOWN DO USUÁRIO / LOGOUT
+// =========================================================
+document.addEventListener("DOMContentLoaded", () => {
+  const userMenu = document.getElementById("user-menu");
+  const userMenuBtn = document.getElementById("user-menu-btn");
+  const userDropdown = document.getElementById("user-dropdown");
+
+  if (!userMenu || !userMenuBtn || !userDropdown) return;
+
+  function alternarMenuUsuario(abrir) {
+    const deveAbrir = typeof abrir === "boolean" ? abrir : userDropdown.hidden;
+    userDropdown.hidden = !deveAbrir;
+    userMenuBtn.setAttribute("aria-expanded", String(deveAbrir));
+  }
+
+  userMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    alternarMenuUsuario();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!userMenu.contains(e.target)) {
+      alternarMenuUsuario(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      alternarMenuUsuario(false);
+    }
+  });
+});
