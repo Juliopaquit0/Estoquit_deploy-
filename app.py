@@ -1012,8 +1012,5 @@ def consultar_relatorio_por_data():
 # =========================================================
 
 if __name__ == "__main__":
-<<<<<<< HEAD
+
     app.run(debug=True, use_reloader=False, host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
-=======
-    app.run(debug=True, use_reloader=False, host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
->>>>>>> 1bc5a85fa357404d581395bafe9213f2c38c2f26
