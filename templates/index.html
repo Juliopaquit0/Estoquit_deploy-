@@ -88,6 +88,7 @@
     <section id="validityView" class="view">
       <div class="expiry-filters" aria-label="Filtrar por prazo">
         <button class="expiry-filter active" data-expiry="all" type="button">Todos <b id="allCount">0</b></button>
+        <button class="expiry-filter expiry-filter-vencidos" data-expiry="vencidos" type="button"><i class="dot black"></i> Vencidos <b id="expiredCount">0</b></button>
         <button class="expiry-filter" data-expiry="3" type="button"><i class="dot red"></i> Até 3d <b id="threeCount">0</b></button>
         <button class="expiry-filter" data-expiry="15" type="button"><i class="dot amber"></i> Até 15d <b id="fifteenCount">0</b></button>
         <button class="expiry-filter" data-expiry="over15" type="button"><i class="dot green"></i> +15d <b id="overCount">0</b></button>
@@ -162,6 +163,7 @@
         </div>
         <div class="backup-actions">
           <button class="outline-button" id="copyReportBtn" type="button">Copiar resumo do dia</button>
+          <a class="outline-button" href="/backup/relatorio" target="_blank" rel="noopener">Ver cópia de segurança</a>
           <button class="outline-button" id="exportButton" type="button">Baixar backup</button>
           <button class="outline-button" id="importButton" type="button">Importar backup</button>
           <input id="importFile" type="file" accept="application/json,.json" hidden>

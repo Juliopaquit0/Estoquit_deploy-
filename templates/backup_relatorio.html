@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cópia de Segurança — Estoquit</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='backup_relatorio.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <h1>Estoquit — Cópia de Segurança</h1>
+        <p>Relatório gerado em {{ gerado_em }}</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+        <a class="btn btn-secondary" href="/">Voltar ao Estoque</a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <span>Produtos Cadastrados</span>
+        <strong>{{ produtos|length }}</strong>
+      </div>
+      <div class="card">
+        <span>Unidades em Estoque</span>
+        <strong>{{ total_itens }}</strong>
+      </div>
+      <div class="card vencidos">
+        <span>Produtos Vencidos</span>
+        <strong>{{ total_vencidos }}</strong>
+      </div>
+      <div class="card">
+        <span>Em Promoção</span>
+        <strong>{{ total_promocao }}</strong>
+      </div>
+    </div>
+
+    <h2>Estoque de Produtos</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Código</th>
+            <th>Categoria</th>
+            <th>Qtd.</th>
+            <th>Localização</th>
+            <th>Validade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in produtos %}
+          <tr>
+            <td>
+              <strong>{{ p.nome }}</strong>
+              {% if p.promocao %}<span class="badge badge-promo">Promoção</span>{% endif %}
+            </td>
+            <td>{{ p.codigo }}</td>
+            <td>
+              {% if p.status == 'vencidos' %}
+                <span class="badge badge-vencidos">Vencidos</span>
+              {% else %}
+                <span class="badge badge-ok">{{ p.categoria }}</span>
+              {% endif %}
+            </td>
+            <td>{{ p.quantidade }}</td>
+            <td>{{ p.localizacao }}</td>
+            <td>{{ p.validade }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="empty">Nenhum produto cadastrado no momento.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if clientes_fiado %}
+    <h2>Clientes do Fiado</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Telefone</th>
+            <th>Saldo em Aberto</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clientes_fiado %}
+          <tr>
+            <td><strong>{{ c.nome }}</strong></td>
+            <td>{{ c.telefone }}</td>
+            <td>{{ c.saldo }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if transacoes_fiado %}
+    <h2>Movimentações Recentes do Fiado</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transacoes_fiado %}
+          <tr>
+            <td>{{ t.data }}</td>
+            <td>{{ t.tipo }}</td>
+            <td>{{ t.descricao }}</td>
+            <td>{{ t.valor }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+      Este relatório apresenta um resumo organizado dos seus produtos e contas para consulta e segurança.
+    </div>
+  </div>
+</body>
+</html>

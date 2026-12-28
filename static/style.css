@@ -1,6 +1,6 @@
 /* ============================================================================
-- ESTOQUIT - Folha de estilos principal (Front-end: Gabriel)
-- ============================================================================ */
+ * ESTOQUIT - Folha de estilos principal (Front-end: Gabriel)
+ * ============================================================================ */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
@@ -10,6 +10,8 @@
   --muted: #6f7378;
   --line: #e8e8e6;
   --soft: #f2f2f0;
+  --black: #111827;
+  --black-bg: #e5e7eb;
   --red: #a83d38;
   --red-bg: #f8e9e7;
   --amber: #a76b28;
@@ -58,8 +60,9 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
 .expiry-filter { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #4f5357; font-size: 14px; }
 .expiry-filter b { color: #25272a; font-size: 13px; }
 .expiry-filter.active { padding: 0 16px; border-color: #25272a; color: #202124; font-weight: 700; }
-.dot { width: 10px; height: 10px; border-radius: 50%; }
-.dot.red { background: var(--red); } .dot.amber { background: var(--amber); } .dot.green { background: var(--green); }
+.expiry-filter-vencidos.active, .expiry-filter-vencidos:hover { border-color: var(--black); color: var(--black); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dot.black { background: var(--black); } .dot.red { background: var(--red); } .dot.amber { background: var(--amber); } .dot.green { background: var(--green); }
 .category-row { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding: 0 0 12px; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
 .category-filter { flex: 0 0 auto; padding: 8px 13px; border: 0; border-radius: 9px; background: transparent; color: #55595d; font-size: 14px; }
 .category-filter.active { color: #17181a; font-weight: 700; }
@@ -77,12 +80,12 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
 .product-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .product-name-wrap { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
 .status-dot { flex: 0 0 auto; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--green); }
-.status-dot.red { background: var(--red); } .status-dot.amber { background: var(--amber); } .status-dot.green { background: var(--green); }
+.status-dot.black { background: var(--black); } .status-dot.red { background: var(--red); } .status-dot.amber { background: var(--amber); } .status-dot.green { background: var(--green); }
 .product-name { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.2px; line-height: 1.35; overflow-wrap: anywhere; }
 .product-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin: 5px 0 0 21px; color: #656a6e; font-size: 13px; }
 .promo-tag { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid #ead9c8; border-radius: 30px; color: #8d5930; background: #fffaf4; font-size: 11px; font-weight: 600; }
 .expiry-label { flex: 0 0 auto; padding: 4px 9px; border-radius: 8px; color: #7e3935; background: var(--red-bg); font-size: 11px; font-weight: 700; white-space: nowrap; }
-.expiry-label.amber { color: #865c2c; background: var(--amber-bg); } .expiry-label.green { color: #416b53; background: var(--green-bg); }
+.expiry-label.black { color: #ffffff; background: var(--black); } .expiry-label.amber { color: #865c2c; background: var(--amber-bg); } .expiry-label.green { color: #416b53; background: var(--green-bg); }
 .product-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 19px 0 0 21px; }
 .action-chip { min-height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: #f4f4f2; color: #33373a; font-size: 12px; font-weight: 600; }
 .action-chip:hover { border-color: #c9c9c4; background: #fff; }
@@ -113,6 +116,8 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
 .report-tile span { color: var(--muted); font-size: 11px; }
 .report-tile strong { display: block; margin-top: 12px; font-size: 25px; letter-spacing: -.7px; }
 .report-tile small { color: var(--muted); font-size: 10px; }
+.report-tile.black { border-color: var(--black); background: var(--black); color: #ffffff; }
+.report-tile.black span, .report-tile.black small { color: #d1d5db; }
 .report-tile.red { border-color: #e4c2bf; background: var(--red-bg); color: var(--red); }
 .report-tile.amber { border-color: #ead9c8; background: var(--amber-bg); color: var(--amber); }
 .report-tile.green { border-color: #c5ddce; background: var(--green-bg); color: var(--green); }
@@ -123,7 +128,7 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
 .panel h3 { margin: 0; font-size: 14px; }
 .panel p { max-width: 580px; margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
 .backup-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 7px; }
-.outline-button { min-height: 34px; padding: 0 12px; border: 1px solid #dcdcd8; border-radius: 9px; background: #fff; color: #34373a; font-size: 11px; font-weight: 600; }
+.outline-button { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 12px; border: 1px solid #dcdcd8; border-radius: 9px; background: #fff; color: #34373a; font-size: 11px; font-weight: 600; text-decoration: none; }
 .outline-button:hover { border-color: #9b9b96; }
 .note-panel { background: #f2f2f0; box-shadow: none; }
 .settings-panel { margin-top: 18px; padding: 18px; }
@@ -178,7 +183,7 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
   .main-tabs { gap: 2px; overflow-x: auto; } .main-tab { flex: 0 0 auto; padding: 0 13px; font-size: 13px; }
   .report-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .backup-panel { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .backup-actions { width: 100%; } .backup-actions button { flex: 1; }
+  .backup-actions { width: 100%; } .backup-actions button, .backup-actions a { flex: 1; }
 }
 @media (max-width: 430px) {
   .app-shell { width: calc(100% - 22px); }
@@ -414,5 +419,22 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 700; }
   transform: translateY(-50%);
   pointer-events: none;
   border-radius: 999px;
+}
 
+/* =========================================================
+   CATEGORIA E FILTRO VENCIDOS (PRETO)
+   ========================================================= */
+
+.chip-vencidos,
+.badge-vencidos,
+[data-categoria="vencidos"] {
+  background-color: #111827 !important;
+  color: #ffffff !important;
+  border-color: #111827 !important;
+}
+
+.chip-vencidos:hover,
+.chip-vencidos.active {
+  background-color: #000000 !important;
+  color: #ffffff !important;
 }

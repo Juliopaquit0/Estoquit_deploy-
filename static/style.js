@@ -135,6 +135,7 @@ function thresholdFor(product) { return data.thresholds[product.category] || { r
 function urgency(product) {
   const days = daysFor(product);
   const threshold = thresholdFor(product);
+  if (days < 0) return 'black';
   if (days <= threshold.red) return 'red';
   if (days <= threshold.amber) return 'amber';
   return 'green';
@@ -174,7 +175,8 @@ function filteredProducts(products) {
     if (searchTerm && !text.includes(searchTerm)) return false;
     if (categoryFilter !== 'Todas' && product.category !== categoryFilter) return false;
     const days = daysFor(product);
-    if (expiryFilter === '3' && days > 3) return false;
+    if (expiryFilter === 'vencidos' && days >= 0) return false;
+    if (expiryFilter === '3' && (days < 0 || days > 3)) return false;
     if (expiryFilter === '15' && (days > 15 || days <= 3)) return false;
     if (expiryFilter === 'over15' && days <= 15) return false;
     return true;
@@ -217,7 +219,8 @@ function renderCounts() {
   const products = data.products;
   $('#endingCount').textContent = products.filter(isEnding).length;
   $('#allCount').textContent = products.length;
-  $('#threeCount').textContent = products.filter(p => daysFor(p) <= 3).length;
+  if ($('#expiredCount')) $('#expiredCount').textContent = products.filter(p => daysFor(p) < 0).length;
+  $('#threeCount').textContent = products.filter(p => daysFor(p) >= 0 && daysFor(p) <= 3).length;
   $('#fifteenCount').textContent = products.filter(p => daysFor(p) > 3 && daysFor(p) <= 15).length;
   $('#overCount').textContent = products.filter(p => daysFor(p) > 15).length;
 }
@@ -256,7 +259,7 @@ function computeDailySnapshot(targetDate = todayISO()) {
   const movs = data.movements.filter(m => m.date === targetDate);
   const perdas = movs.filter(m => m.type === 'perda_vencido').reduce((s, m) => s + Number(m.quantity || 1), 0);
   const reposicoes = movs.filter(m => m.type === 'reposicao').reduce((s, m) => s + Number(m.quantity || 1), 0);
-  const red = products.filter(p => urgency(p) === 'red').length;
+  const red = products.filter(p => urgency(p) === 'red' || urgency(p) === 'black').length;
   const amber = products.filter(p => urgency(p) === 'amber').length;
   const green = products.filter(p => urgency(p) === 'green').length;
   return {
@@ -848,6 +851,4 @@ document.addEventListener("DOMContentLoaded", () => {
       alternarMenuUsuario(false);
     }
   });
-
 });
-

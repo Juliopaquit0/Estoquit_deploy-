@@ -13,7 +13,7 @@ from flask import (
 from dotenv import load_dotenv
 load_dotenv()
 import os
-from datetime import date
+from datetime import date, datetime
 from functools import wraps
 import psycopg2
 from psycopg2 import Error, IntegrityError
@@ -136,6 +136,51 @@ def json_safe(row):
     return resultado
 
 
+def formatar_moeda(valor):
+    """Formata um número para moeda brasileira (R$ 0,00)."""
+    try:
+        v = float(valor or 0)
+    except (TypeError, ValueError):
+        v = 0.0
+    return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def formatar_data_br(valor):
+    """Formata uma data/datetime para o padrão DD/MM/AAAA."""
+    if not valor:
+        return "—"
+    if hasattr(valor, "strftime"):
+        return valor.strftime("%d/%m/%Y")
+    texto = str(valor)[:10]
+    try:
+        return date.fromisoformat(texto).strftime("%d/%m/%Y")
+    except ValueError:
+        return texto
+
+
+def classificar_validade(data_validade_valor):
+    """Classifica o status da validade do produto."""
+    if not data_validade_valor:
+        return "ok"
+    try:
+        dt = (
+            data_validade_valor
+            if isinstance(data_validade_valor, date) and not isinstance(data_validade_valor, datetime)
+            else date.fromisoformat(str(data_validade_valor)[:10])
+        )
+    except ValueError:
+        return "ok"
+
+    dias = (dt - date.today()).days
+    if dias < 0:
+        return "vencidos"
+    elif dias <= 7:
+        return "critico"
+    elif dias <= 30:
+        return "atencao"
+    return "ok"
+
+
 # =========================================================
 # USUÁRIO LOGADO
 # =========================================================
@@ -216,6 +261,154 @@ def health():
 
     finally:
         fechar_banco(conexao, cursor)
+
+
+# =========================================================
+# BACKUP VISUAL (RELATÓRIO PARA O CLIENTE)
+# =========================================================
+
+@app.route("/backup/relatorio", methods=["GET"])
+def backup_relatorio():
+    """Gera o relatório visual de cópia de segurança para o cliente."""
+    if "usuario_id" not in session:
+        return redirect(url_for("login"))
+
+    uid = obter_usuario_id()
+    conexao = None
+    cursor = None
+
+    try:
+        conexao = conectar_banco()
+        cursor = conexao.cursor()
+
+        cursor.execute(
+            """
+            SELECT
+                nome,
+                codigo_barras,
+                categoria,
+                quantidade,
+                data_validade,
+                em_promocao,
+                localizacao
+            FROM produtos
+            WHERE usuario_id = %s
+            ORDER BY
+                CASE WHEN data_validade IS NOT NULL AND data_validade < CURRENT_DATE THEN 0 ELSE 1 END,
+                data_validade ASC NULLS LAST,
+                nome ASC
+            """,
+            (uid,)
+        )
+        rows_prod = cursor.fetchall()
+
+        cursor.execute(
+            """
+            SELECT
+                nome,
+                telefone,
+                saldo_devedor
+            FROM clientes_fiado
+            WHERE usuario_id = %s
+            ORDER BY saldo_devedor DESC, nome ASC
+            """,
+            (uid,)
+        )
+        clientes_fiado = [
+            {
+                "nome": r.get("nome") or "—",
+                "telefone": r.get("telefone") or "—",
+                "saldo": formatar_moeda(r.get("saldo_devedor")),
+            }
+            for r in cursor.fetchall()
+        ]
+
+        transacoes_fiado = []
+        try:
+            cursor.execute(
+                """
+                SELECT
+                    t.tipo,
+                    t.valor,
+                    t.descricao,
+                    t.criado_em
+                FROM transacoes_fiado t
+                INNER JOIN clientes_fiado c
+                    ON c.id = t.cliente_id
+                WHERE c.usuario_id = %s
+                ORDER BY t.criado_em DESC
+                LIMIT 50
+                """,
+                (uid,)
+            )
+            for r in cursor.fetchall():
+                criado = r.get("criado_em")
+                data_fmt = (
+                    criado.strftime("%d/%m/%Y %H:%M")
+                    if hasattr(criado, "strftime")
+                    else (str(criado)[:16] if criado else "—")
+                )
+                transacoes_fiado.append({
+                    "tipo": (r.get("tipo") or "Movimentação").capitalize(),
+                    "valor": formatar_moeda(r.get("valor")),
+                    "descricao": r.get("descricao") or "—",
+                    "data": data_fmt,
+                })
+        except Error:
+            conexao.rollback()
+
+    except Error as err:
+        return tratar_erro_banco(err, "geração da cópia de segurança")
+
+    finally:
+        fechar_banco(conexao, cursor)
+
+    produtos = []
+    total_itens = 0
+    total_vencidos = 0
+    total_promocao = 0
+
+    for r in rows_prod:
+        qtd = int(r.get("quantidade") or 0)
+        cat_original = (r.get("categoria") or "Geral").strip()
+        status = classificar_validade(r.get("data_validade"))
+
+        if status == "vencidos" or cat_original.lower() == "vencidos":
+            status = "vencidos"
+            cat_exib = "Vencidos"
+            total_vencidos += 1
+        else:
+            cat_exib = cat_original
+
+        promo = bool(r.get("em_promocao"))
+        if promo:
+            total_promocao += 1
+
+        total_itens += qtd
+
+        produtos.append({
+            "nome": r.get("nome") or "—",
+            "codigo": r.get("codigo_barras") or "—",
+            "categoria": cat_exib,
+            "status": status,
+            "quantidade": qtd,
+            "localizacao": r.get("localizacao") or "—",
+            "validade": formatar_data_br(r.get("data_validade")),
+            "promocao": promo,
+        })
+
+    gerado_em = datetime.now().strftime("%d/%m/%Y às %H:%M")
+
+    return render_template(
+        "backup_relatorio.html",
+        produtos=produtos,
+        clientes_fiado=clientes_fiado,
+        transacoes_fiado=transacoes_fiado,
+        total_itens=total_itens,
+        total_vencidos=total_vencidos,
+        total_promocao=total_promocao,
+        gerado_em=gerado_em,
+    )
 
 
 # =========================================================
@@ -415,10 +608,15 @@ def listar_produtos():
     valores = [uid]
 
     if categoria and categoria != "Todas":
-        sql += " AND categoria = %s"
-        valores.append(categoria)
+        if categoria.lower() == "vencidos":
+            sql += " AND (LOWER(categoria) = 'vencidos' OR (data_validade IS NOT NULL AND data_validade < CURRENT_DATE))"
+        else:
+            sql += " AND categoria = %s"
+            valores.append(categoria)
 
-    if semaforo in ("vermelho", "amarelo", "verde"):
+    if semaforo == "vencidos":
+        sql += " AND (LOWER(categoria) = 'vencidos' OR (data_validade IS NOT NULL AND data_validade < CURRENT_DATE))"
+    elif semaforo in ("vermelho", "amarelo", "verde"):
         sql += " AND status_semaforo = %s"
         valores.append(semaforo)
 
@@ -472,6 +670,10 @@ def criar_produto():
             "erro": "Nome e data de validade são obrigatórios."
         }), 400
 
+    categoria = (d.get("categoria") or "Mercearia").strip()
+    if classificar_validade(data_validade) == "vencidos":
+        categoria = "vencidos"
+
     conexao = None
     cursor = None
 
@@ -500,7 +702,7 @@ def criar_produto():
                 uid,
                 nome,
                 (d.get("codigo_barras") or "").strip() or None,
-                d.get("categoria") or "Mercearia",
+                categoria,
                 (d.get("localizacao") or "").strip() or None,
                 data_validade,
                 int(d.get("quantidade") or 0),
@@ -534,6 +736,11 @@ def atualizar_produto(produto_id):
     uid = obter_usuario_id()
     d = request.get_json(silent=True) or {}
 
+    nova_categoria = d.get("categoria")
+    nova_validade = d.get("data_validade")
+    if nova_validade and classificar_validade(nova_validade) == "vencidos":
+        nova_categoria = "vencidos"
+
     conexao = None
     cursor = None
 
@@ -559,9 +766,9 @@ def atualizar_produto(produto_id):
             (
                 d.get("nome"),
                 d.get("codigo_barras"),
-                d.get("categoria"),
+                nova_categoria,
                 d.get("localizacao"),
-                d.get("data_validade"),
+                nova_validade,
                 d.get("quantidade"),
                 d.get("quantidade_minima"),
                 d.get("em_promocao"),
